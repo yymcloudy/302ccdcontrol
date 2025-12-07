@@ -1,0 +1,17 @@
+*.tif
+*.sif
+*.avi
+*.mp4
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.webp
+*.ico
+*.svg
+
+\videodata
+\per_pulse_frames
+\.idea
