@@ -1,0 +1,64 @@
+import socket
+import time
+
+
+def move_to(axis, pos):
+    client_esp.send(b':SOURce:POS:%d %.5f\n' % (axis, pos))
+    client_esp.recv(1024).decode('utf-8').removesuffix('\n')
+    while True:
+        client_esp.send(b':SOURce:POS:%d?\n' % axis)
+        pos_now = float(client_esp.recv(1024).decode('utf-8').removesuffix('\n'))
+        if abs(pos_now - pos) < 1e-5:
+            break
+        time.sleep(0.1)
+
+
+def move_by(axis, pos_incre):
+    client_esp.send(b':SOURce:POS:%d?\n' % axis)
+    pos_now = float(client_esp.recv(1024).decode('utf-8').removesuffix('\n'))
+    move_to(axis, pos_now + pos_incre)
+
+
+def get_esp_pos(axis):
+    client_esp.send(b':SOURce:POS:%d?\n' % axis)
+    pos = float(client_esp.recv(1024).decode('utf-8').removesuffix('\n'))
+
+    return pos
+
+
+def axial_scan():
+    move_by(3, -0.2)
+    time.sleep(1)
+    move_by(3, 0.4)
+    time.sleep(1)
+    move_by(3, -0.2)
+
+
+client_esp = socket.socket()
+client_esp.connect(('192.168.33.6', 10022))
+client_esp.settimeout(0.5)
+
+# move_by(1, 0.002)
+move_by(2, -0.001)
+# move_by(3, 0.001)
+
+
+# 20220416
+# move_to(1, 3.748)
+# move_to(2, 11.138)
+# move_to(3, 6.163)
+
+# 20220617
+# move_to(3, 6.2031)
+# 20220627
+# move_to(2, 11.1557)
+# move_to(2, 1)
+# 20220622
+# move_to(3, 6.15)
+# 20220629
+# move_to(1, 3.793)
+
+print(get_esp_pos(1), get_esp_pos(2), get_esp_pos(3))
+
+client_esp.send(b'\n')
+client_esp.close()
